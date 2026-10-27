@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J.A.R.V.I.S. - AI Voice Assistant & Browser Automation</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300d2ff'/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Cyber Background Grid & Hologram Layers -->
+  <div class="hud-background">
+    <div class="grid-overlay"></div>
+    <div class="vignette"></div>
+    <div class="scanline"></div>
+  </div>
+
+  <div class="jarvis-container">
+    <!-- Header / Telemetry Bar -->
+    <header class="hud-header">
+      <div class="hud-branding">
+        <span class="system-tag">STARK INDUSTRIES</span>
+        <h1 class="logo-title">J.A.R.V.I.S.</h1>
+        <span class="version-tag">VERCEL CLOUD EDITION v1.0</span>
+      </div>
+
+      <div class="hud-telemetry">
+        <div class="telemetry-item">
+          <span class="tel-label">CORE STATE</span>
+          <span id="coreStatus" class="tel-value active">ONLINE</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="tel-label">MIC INPUT</span>
+          <span id="micStatus" class="tel-value standby">STANDBY</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="tel-label">WAKE WORD</span>
+          <span class="tel-value highlight">"HEY JARVIS"</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Central Deck -->
+    <main class="hud-main">
+      <!-- Arc Reactor Core -->
+      <section class="reactor-section">
+        <div class="arc-reactor-wrapper" id="reactorButton" title="Click to Talk / Toggle Listening">
+          <div class="outer-glow-ring"></div>
+          <div class="rotating-ring-1"></div>
+          <div class="rotating-ring-2"></div>
+          <div class="segmented-ring">
+            <span class="segment"></span><span class="segment"></span>
+            <span class="segment"></span><span class="segment"></span>
+            <span class="segment"></span><span class="segment"></span>
+            <span class="segment"></span><span class="segment"></span>
+          </div>
+          <div class="inner-core">
+            <div class="core-symbol">
+              <svg viewBox="0 0 24 24" class="mic-icon" id="reactorIcon">
+                <path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-readout">
+          <h2 id="statusHeadline">READY FOR COMMAND</h2>
+          <p id="statusSubtext">Say "Hey Jarvis" or click the Arc Reactor to begin.</p>
+        </div>
+
+        <!-- Audio Waveform Visualizer -->
+        <div class="waveform-container" id="waveform">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+      </section>
+
+      <!-- Video & Media Playback Stage (Appears when media is playing) -->
+      <section class="media-deck" id="mediaDeck">
+        <div class="deck-header">
+          <span class="deck-title" id="nowPlayingTitle">MEDIA PLAYBACK CONSOLE</span>
+          <button class="close-deck-btn" id="closeDeckBtn" title="Close Player">✕</button>
+        </div>
+        <div class="player-container">
+          <div id="youtubePlayer"></div>
+        </div>
+        <div class="inpage-controls">
+          <button class="ctrl-btn" id="btnPause" title="Pause">⏸ Pause</button>
+          <button class="ctrl-btn" id="btnPlay" title="Resume">▶ Resume</button>
+          <button class="ctrl-btn" id="btnRewind" title="Back 10s">⏪ -10s</button>
+          <button class="ctrl-btn" id="btnForward" title="Forward 30s">⏩ +30s</button>
+          <button class="ctrl-btn" id="btnVolDown" title="Vol -15%">🔉 Vol -</button>
+          <button class="ctrl-btn" id="btnVolUp" title="Vol +15%">🔊 Vol +</button>
+          <button class="ctrl-btn special" id="btnOpenYT" title="Open in YouTube">↗ Full YouTube</button>
+        </div>
+      </section>
+
+      <!-- Live Transcript & Spoken Feedback -->
+      <section class="hud-console">
+        <div class="console-box">
+          <div class="box-label">USER INPUT TRANSCRIPT</div>
+          <div class="transcript-display" id="transcriptDisplay">Waiting for voice input...</div>
+        </div>
+        <div class="console-box response">
+          <div class="box-label">JARVIS VOCAL RESPONSE</div>
+          <div class="response-display" id="responseDisplay">"Awaiting your command, Sir."</div>
+        </div>
+      </section>
+
+      <!-- Command Quick Action Chips -->
+      <section class="quick-commands">
+        <div class="chips-label">VOICE COMMAND PRESETS:</div>
+        <div class="chips-row">
+          <button class="chip" data-cmd="open youtube and play taarak mehta episode 500">📺 Taarak Mehta Ep 500</button>
+          <button class="chip" data-cmd="play naruto shippuden episode 167">🍥 Naruto Shippuden Ep 167</button>
+          <button class="chip" data-cmd="play today latest telugu news">📰 Latest Telugu News</button>
+          <button class="chip" data-cmd="play happy energetic songs">⚡ Energetic Mood Booster</button>
+          <button class="chip" data-cmd="open google and search for latest java interview questions">🔍 Search Java Interview Qs</button>
+          <button class="chip" data-cmd="open amazon and search for wireless headphones">🎧 Search Amazon</button>
+          <button class="chip" data-cmd="open github">🐙 Open GitHub</button>
+          <button class="chip" data-cmd="what is the time">🕒 Current Time</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls & Text Input -->
+    <footer class="hud-footer">
+      <div class="controls-bar">
+        <label class="switch-control">
+          <input type="checkbox" id="continuousToggle" checked>
+          <span class="switch-slider"></span>
+          <span class="switch-text">Continuous Listening ("Hey Jarvis")</span>
+        </label>
+
+        <label class="switch-control">
+          <input type="checkbox" id="ttsToggle" checked>
+          <span class="switch-slider"></span>
+          <span class="switch-text">Voice Feedback (TTS)</span>
+        </label>
+
+        <div class="lang-selector">
+          <label for="langSelect">Language:</label>
+          <select id="langSelect">
+            <option value="en-IN" selected>English (India / en-IN)</option>
+            <option value="en-US">English (US / en-US)</option>
+            <option value="te-IN">Telugu (te-IN)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Text Input Form for typing -->
+      <form class="text-input-form" id="textInputForm">
+        <input type="text" id="manualInput" placeholder="Type a command or speak into your microphone..." autocomplete="off">
+        <button type="submit" class="submit-btn">EXECUTE</button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- Main HUD Controller -->
+  <script src="app.js"></script>
+</body>
+</html>

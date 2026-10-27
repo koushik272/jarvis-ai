@@ -1,0 +1,21 @@
+# Core Desktop GUI (Official Essentials package providing QtCore, QtGui, QtWidgets)
+PySide6-Essentials>=6.6.0
+
+# Voice Input and Output
+SpeechRecognition>=3.10.0
+pyttsx3>=2.90
+pyaudio>=0.2.14; sys_platform == "win32"
+
+# Browser Automation
+playwright>=1.40.0
+
+# Configuration and Utilities
+python-dotenv>=1.0.0
+requests>=2.31.0
+
+# Optional AI LLM Integrations (Official SDKs)
+google-genai>=0.1.1
+openai>=1.20.0
+
+# Testing and Code Quality
+pytest>=8.0.0
