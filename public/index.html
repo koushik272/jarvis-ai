@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>J.A.R.V.I.S. - AI Voice Assistant & Browser Automation</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00d2ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300d2ff'/></svg>">
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,6 +83,15 @@
           <div class="bar"></div><div class="bar"></div><div class="bar"></div>
           <div class="bar"></div><div class="bar"></div><div class="bar"></div>
         </div>
+
+        <!-- Action Notification Card (Direct click fallback & popup-blocker resolver) -->
+        <div class="action-card" id="actionCard">
+          <div class="action-card-info">
+            <span class="action-badge" id="actionBadge">SYSTEM READY</span>
+            <span class="action-title" id="actionTitle">Click the Arc Reactor or speak "Hey Jarvis"</span>
+          </div>
+          <a href="#" target="_blank" class="action-launch-btn" id="actionLaunchBtn" style="display: none;">LAUNCH NOW ↗</a>
+        </div>
       </section>
 
       <!-- Video & Media Playback Stage (Appears when media is playing) -->
@@ -114,15 +128,16 @@
 
       <!-- Command Quick Action Chips -->
       <section class="quick-commands">
-        <div class="chips-label">VOICE COMMAND PRESETS:</div>
+        <div class="chips-label">VOICE COMMAND PRESETS & ANDROID CONTROLS:</div>
         <div class="chips-row">
+          <button class="chip" data-cmd="open whatsapp">💬 Open WhatsApp</button>
+          <button class="chip" data-cmd="open camera">📷 Open Camera</button>
+          <button class="chip" data-cmd="open settings">⚙️ Android Settings</button>
+          <button class="chip" data-cmd="install spotify on play store">📲 Install Spotify</button>
+          <button class="chip" data-cmd="open downloads">📁 Open Downloads</button>
           <button class="chip" data-cmd="open youtube and play taarak mehta episode 500">📺 Taarak Mehta Ep 500</button>
           <button class="chip" data-cmd="play naruto shippuden episode 167">🍥 Naruto Shippuden Ep 167</button>
-          <button class="chip" data-cmd="play today latest telugu news">📰 Latest Telugu News</button>
-          <button class="chip" data-cmd="play happy energetic songs">⚡ Energetic Mood Booster</button>
-          <button class="chip" data-cmd="open google and search for latest java interview questions">🔍 Search Java Interview Qs</button>
-          <button class="chip" data-cmd="open amazon and search for wireless headphones">🎧 Search Amazon</button>
-          <button class="chip" data-cmd="open github">🐙 Open GitHub</button>
+          <button class="chip" data-cmd="open google and search for latest java interview questions">🔍 Search Java Qs</button>
           <button class="chip" data-cmd="what is the time">🕒 Current Time</button>
         </div>
       </section>

@@ -30,12 +30,214 @@ class IntentType:
     STOP_MEDIA = "STOP_MEDIA"
     SEARCH_WEBSITE = "SEARCH_WEBSITE"
     OPEN_WEBSITE = "OPEN_WEBSITE"
+    OPEN_APP = "OPEN_APP"
+    INSTALL_APP = "INSTALL_APP"
+    MANAGE_DOWNLOADS = "MANAGE_DOWNLOADS"
+    DOWNLOAD_FILE = "DOWNLOAD_FILE"
     SCROLL_PAGE = "SCROLL_PAGE"
     GO_TO_SLEEP = "GO_TO_SLEEP"
     WAKE_UP = "WAKE_UP"
     TIME_DATE = "TIME_DATE"
     HELP = "HELP"
     UNKNOWN = "UNKNOWN"
+
+
+# Comprehensive Android Application Registry
+ANDROID_APPS = {
+    "whatsapp": {
+        "name": "WhatsApp",
+        "package": "com.whatsapp",
+        "intent_uri": "intent://#Intent;package=com.whatsapp;scheme=whatsapp;end",
+        "deep_link": "whatsapp://send",
+        "web": "https://web.whatsapp.com",
+    },
+    "youtube": {
+        "name": "YouTube",
+        "package": "com.google.android.youtube",
+        "intent_uri": "intent://#Intent;package=com.google.android.youtube;scheme=vnd.youtube;end",
+        "deep_link": "vnd.youtube://",
+        "web": "https://www.youtube.com",
+    },
+    "instagram": {
+        "name": "Instagram",
+        "package": "com.instagram.android",
+        "intent_uri": "intent://#Intent;package=com.instagram.android;scheme=instagram;end",
+        "deep_link": "instagram://app",
+        "web": "https://www.instagram.com",
+    },
+    "spotify": {
+        "name": "Spotify",
+        "package": "com.spotify.music",
+        "intent_uri": "intent://#Intent;package=com.spotify.music;scheme=spotify;end",
+        "deep_link": "spotify://",
+        "web": "https://open.spotify.com",
+    },
+    "chrome": {
+        "name": "Google Chrome",
+        "package": "com.android.chrome",
+        "intent_uri": "intent://#Intent;package=com.android.chrome;end",
+        "web": "https://www.google.com",
+    },
+    "gmail": {
+        "name": "Gmail",
+        "package": "com.google.android.gm",
+        "intent_uri": "intent://#Intent;package=com.google.android.gm;scheme=googlegmail;end",
+        "web": "https://mail.google.com",
+    },
+    "maps": {
+        "name": "Google Maps",
+        "package": "com.google.android.apps.maps",
+        "intent_uri": "intent://#Intent;package=com.google.android.apps.maps;scheme=geo;end",
+        "deep_link": "geo:0,0",
+        "web": "https://maps.google.com",
+    },
+    "google maps": {
+        "name": "Google Maps",
+        "package": "com.google.android.apps.maps",
+        "intent_uri": "intent://#Intent;package=com.google.android.apps.maps;scheme=geo;end",
+        "deep_link": "geo:0,0",
+        "web": "https://maps.google.com",
+    },
+    "play store": {
+        "name": "Google Play Store",
+        "package": "com.android.vending",
+        "intent_uri": "market://",
+        "web": "https://play.google.com",
+    },
+    "google play": {
+        "name": "Google Play Store",
+        "package": "com.android.vending",
+        "intent_uri": "market://",
+        "web": "https://play.google.com",
+    },
+    "camera": {
+        "name": "Camera",
+        "package": "com.google.android.GoogleCamera",
+        "intent_uri": "intent:#Intent;action=android.media.action.STILL_IMAGE_CAPTURE;end",
+        "web": "",
+    },
+    "calculator": {
+        "name": "Calculator",
+        "package": "com.google.android.calculator",
+        "intent_uri": "intent://#Intent;package=com.google.android.calculator;end",
+        "web": "https://www.google.com/search?q=calculator",
+    },
+    "clock": {
+        "name": "Clock",
+        "package": "com.google.android.deskclock",
+        "intent_uri": "intent://#Intent;package=com.google.android.deskclock;end",
+        "web": "",
+    },
+    "settings": {
+        "name": "Settings",
+        "package": "com.android.settings",
+        "intent_uri": "intent:#Intent;action=android.settings.SETTINGS;end",
+        "web": "",
+    },
+    "telegram": {
+        "name": "Telegram",
+        "package": "org.telegram.messenger",
+        "intent_uri": "intent://#Intent;package=org.telegram.messenger;scheme=tg;end",
+        "deep_link": "tg://resolve",
+        "web": "https://web.telegram.org",
+    },
+    "twitter": {
+        "name": "Twitter / X",
+        "package": "com.twitter.android",
+        "intent_uri": "intent://#Intent;package=com.twitter.android;scheme=twitter;end",
+        "web": "https://twitter.com",
+    },
+    "x": {
+        "name": "Twitter / X",
+        "package": "com.twitter.android",
+        "intent_uri": "intent://#Intent;package=com.twitter.android;scheme=twitter;end",
+        "web": "https://x.com",
+    },
+    "netflix": {
+        "name": "Netflix",
+        "package": "com.netflix.mediaclient",
+        "intent_uri": "intent://#Intent;package=com.netflix.mediaclient;scheme=nflx;end",
+        "web": "https://www.netflix.com",
+    },
+    "snapchat": {
+        "name": "Snapchat",
+        "package": "com.snapchat.android",
+        "intent_uri": "intent://#Intent;package=com.snapchat.android;scheme=snapchat;end",
+        "web": "https://www.snapchat.com",
+    },
+    "photos": {
+        "name": "Google Photos",
+        "package": "com.google.android.apps.photos",
+        "intent_uri": "intent://#Intent;package=com.google.android.apps.photos;end",
+        "web": "https://photos.google.com",
+    },
+    "files": {
+        "name": "Files",
+        "package": "com.google.android.apps.nbu.files",
+        "intent_uri": "intent://#Intent;package=com.google.android.apps.nbu.files;end",
+        "web": "",
+    },
+    "file manager": {
+        "name": "File Manager",
+        "package": "com.google.android.apps.nbu.files",
+        "intent_uri": "intent://#Intent;package=com.google.android.apps.nbu.files;end",
+        "web": "",
+    },
+    "phonepe": {
+        "name": "PhonePe",
+        "package": "com.phonepe.app",
+        "intent_uri": "intent://#Intent;package=com.phonepe.app;scheme=phonepe;end",
+        "web": "https://www.phonepe.com",
+    },
+    "gpay": {
+        "name": "Google Pay",
+        "package": "com.google.android.apps.nbu.paisa.user",
+        "intent_uri": "intent://#Intent;package=com.google.android.apps.nbu.paisa.user;scheme=gpay;end",
+        "web": "https://pay.google.com",
+    },
+    "google pay": {
+        "name": "Google Pay",
+        "package": "com.google.android.apps.nbu.paisa.user",
+        "intent_uri": "intent://#Intent;package=com.google.android.apps.nbu.paisa.user;scheme=gpay;end",
+        "web": "https://pay.google.com",
+    },
+    "paytm": {
+        "name": "Paytm",
+        "package": "net.one97.paytm",
+        "intent_uri": "intent://#Intent;package=net.one97.paytm;scheme=paytm;end",
+        "web": "https://paytm.com",
+    },
+    "chatgpt": {
+        "name": "ChatGPT",
+        "package": "com.openai.chatgpt",
+        "intent_uri": "intent://#Intent;package=com.openai.chatgpt;end",
+        "web": "https://chatgpt.com",
+    },
+    "linkedin": {
+        "name": "LinkedIn",
+        "package": "com.linkedin.android",
+        "intent_uri": "intent://#Intent;package=com.linkedin.android;scheme=linkedin;end",
+        "web": "https://www.linkedin.com",
+    },
+    "reddit": {
+        "name": "Reddit",
+        "package": "com.reddit.frontpage",
+        "intent_uri": "intent://#Intent;package=com.reddit.frontpage;scheme=reddit;end",
+        "web": "https://www.reddit.com",
+    },
+    "amazon": {
+        "name": "Amazon",
+        "package": "in.amazon.mShop.android.shopping",
+        "intent_uri": "intent://#Intent;package=in.amazon.mShop.android.shopping;end",
+        "web": "https://www.amazon.in",
+    },
+    "facebook": {
+        "name": "Facebook",
+        "package": "com.facebook.katana",
+        "intent_uri": "intent://#Intent;package=com.facebook.katana;scheme=fb;end",
+        "web": "https://www.facebook.com",
+    },
+}
 
 
 class WebIntentParser:
@@ -61,6 +263,8 @@ class WebIntentParser:
             t,
             flags=re.IGNORECASE,
         )
+        # Normalize common phonetic variants and typos for YouTube
+        t = re.sub(r"\b(?:youtobe|you\s+tube|u\s*tube|yutube)\b", "youtube", t, flags=re.IGNORECASE)
         return t.strip()
 
     def parse(self, text: str) -> dict:
@@ -205,18 +409,36 @@ class WebIntentParser:
                 "raw_text": raw,
             }
 
+        # 4.5 Direct Open YouTube Navigation (without specific video/show)
+        if re.search(r"^(?:open|launch|go\s+to|visit)\s+youtube(?:\s+(?:site|website|com|app))?$", lower) or lower in ("youtube", "open youtube"):
+            return {
+                "intent": IntentType.OPEN_WEBSITE,
+                "action": "open_url",
+                "website": "youtube",
+                "target_url": "https://www.youtube.com",
+                "spoken_response": "Opening YouTube for you, Sir.",
+                "raw_text": raw,
+            }
+
         # 5. General YouTube Playback (Songs, News, Tutorials, Moods)
         yt_general = re.search(
-            r"\b(?:open\s+youtube\s+and\s+play|play|search\s+youtube\s+for|youtube\s+lo\s+(?:.*)\s+play\s+cheyyi)\s+(.+)",
+            r"\b(?:open\s+youtube\s+and\s+play|play(?!\s+store\b)|search\s+youtube\s+for|youtube\s+lo\s+(?:.*)\s+play\s+cheyyi)\s+(.+)",
             lower,
         )
-        if yt_general or "youtube" in lower:
-            target_query = yt_general.group(1) if yt_general else lower
+        if yt_general:
+            target_query = yt_general.group(1).strip()
             # Clean fillers
             target_query = re.sub(r"^(?:on\s+youtube|in\s+youtube|youtube\s+lo)\s*", "", target_query).strip()
             target_query = re.sub(r"\s+(?:on\s+youtube|in\s+youtube|youtube\s+lo)$", "", target_query).strip()
-            if not target_query:
-                target_query = "trending videos"
+            if not target_query or target_query == "youtube":
+                return {
+                    "intent": IntentType.OPEN_WEBSITE,
+                    "action": "open_url",
+                    "website": "youtube",
+                    "target_url": "https://www.youtube.com",
+                    "spoken_response": "Opening YouTube for you, Sir.",
+                    "raw_text": raw,
+                }
 
             encoded_query = urllib.parse.quote_plus(target_query)
             return {
@@ -287,10 +509,83 @@ class WebIntentParser:
                 "raw_text": raw,
             }
 
-        # Open website: "open github", "open chatgpt", "open gmail"
+        # 8. Android Google Play Store Installation & Search
+        # e.g. "install whatsapp from play store", "install spotify", "search play store for photo editor"
+        play_install = re.search(r"\b(?:install|download)\s+([a-zA-Z0-9_\-\.\s]+?)(?:\s+(?:from|on|in)\s+(?:the\s+)?play\s*store)?$", lower)
+        play_search = re.search(r"\b(?:search\s+play\s*store\s+(?:for\s+)?|play\s*store\s+lo\s+)(.+)$", lower)
+        if play_install and not ("permitted file" in lower or "http" in lower or "downloads" in lower):
+            app_query = play_install.group(1).strip()
+            pkg = None
+            if app_query.lower() in ANDROID_APPS:
+                pkg = ANDROID_APPS[app_query.lower()]["package"]
+
+            market_uri = f"market://details?id={pkg}" if pkg else f"market://search?q={urllib.parse.quote_plus(app_query)}"
+            web_url = f"https://play.google.com/store/apps/details?id={pkg}" if pkg else f"https://play.google.com/store/search?q={urllib.parse.quote_plus(app_query)}&c=apps"
+            return {
+                "intent": IntentType.INSTALL_APP,
+                "action": "install_app",
+                "app_query": app_query,
+                "package": pkg or "",
+                "market_uri": market_uri,
+                "target_url": web_url,
+                "spoken_response": f"Opening Google Play Store to install {app_query.title()}, Sir.",
+                "raw_text": raw,
+            }
+        elif play_search:
+            search_query = play_search.group(1).strip()
+            market_uri = f"market://search?q={urllib.parse.quote_plus(search_query)}"
+            web_url = f"https://play.google.com/store/search?q={urllib.parse.quote_plus(search_query)}&c=apps"
+            return {
+                "intent": IntentType.INSTALL_APP,
+                "action": "install_app",
+                "app_query": search_query,
+                "market_uri": market_uri,
+                "target_url": web_url,
+                "spoken_response": f"Searching Google Play Store for {search_query}, Sir.",
+                "raw_text": raw,
+            }
+
+        # 9. Android Downloads Management & Permitted File Downloads
+        if re.search(r"\b(?:open\s+downloads?|show\s+downloads?|manage\s+downloads?|downloads\s+choodu)\b", lower):
+            return {
+                "intent": IntentType.MANAGE_DOWNLOADS,
+                "action": "open_downloads",
+                "intent_uri": "content://downloads/all_downloads",
+                "spoken_response": "Accessing your device downloads, Sir.",
+                "raw_text": raw,
+            }
+
+        download_file_match = re.search(r"\b(?:download\s+(?:permitted\s+)?file|download\s+file)\s*(.*)", lower)
+        if download_file_match:
+            target_url = download_file_match.group(1).strip()
+            return {
+                "intent": IntentType.DOWNLOAD_FILE,
+                "action": "download_file",
+                "target_url": target_url if target_url.startswith("http") else "",
+                "file_name": "jarvis_document.pdf",
+                "spoken_response": "Initiating file download to your Android storage, Sir.",
+                "raw_text": raw,
+            }
+
+        # 10. Android Native Application Launcher & Web Navigation
+        # e.g. "open whatsapp", "open instagram", "open camera", "open calculator"
         open_site = re.search(r"\bopen\s+([a-zA-Z0-9_\-\.\s]+)", lower)
         if open_site:
-            site_target = open_site.group(1).strip()
+            site_target = open_site.group(1).strip().lower()
+            if site_target in ANDROID_APPS:
+                app_meta = ANDROID_APPS[site_target]
+                return {
+                    "intent": IntentType.OPEN_APP,
+                    "action": "open_app",
+                    "app_name": app_meta["name"],
+                    "package": app_meta["package"],
+                    "intent_uri": app_meta["intent_uri"],
+                    "deep_link": app_meta.get("deep_link", ""),
+                    "target_url": app_meta.get("web", ""),
+                    "spoken_response": f"Opening {app_meta['name']} on your Android device, Sir.",
+                    "raw_text": raw,
+                }
+
             url = self._resolve_site_url(site_target)
             return {
                 "intent": IntentType.OPEN_WEBSITE,
@@ -377,6 +672,10 @@ class WebIntentParser:
         shortcuts = {
             "google": "https://www.google.com",
             "youtube": "https://www.youtube.com",
+            "youtobe": "https://www.youtube.com",
+            "you tube": "https://www.youtube.com",
+            "u tube": "https://www.youtube.com",
+            "utube": "https://www.youtube.com",
             "github": "https://github.com",
             "gmail": "https://mail.google.com",
             "chatgpt": "https://chatgpt.com",
@@ -449,15 +748,31 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(result).encode("utf-8"))
 
     def do_POST(self):
-        content_length = int(self.headers.get("Content-Length", 0))
-        post_data = self.rfile.read(content_length)
+        content_length_str = self.headers.get("Content-Length", self.headers.get("content-length", "0"))
+        try:
+            content_length = int(content_length_str)
+        except ValueError:
+            content_length = 0
 
+        post_data = self.rfile.read(content_length) if content_length > 0 else b""
+
+        query = ""
         try:
             body = json.loads(post_data.decode("utf-8")) if post_data else {}
+            if isinstance(body, dict):
+                query = body.get("query", body.get("text", body.get("command", "")))
         except Exception:
-            body = {}
+            try:
+                query = post_data.decode("utf-8").strip()
+            except Exception:
+                query = ""
 
-        query = body.get("query", body.get("text", body.get("command", "")))
+        # Fallback to query parameter ?q= if body didn't contain query
+        if not query:
+            parsed_url = urllib.parse.urlparse(self.path)
+            params = urllib.parse.parse_qs(parsed_url.query)
+            query = params.get("q", [""])[0]
+
         result = parser.parse(query)
 
         self.send_response(200)

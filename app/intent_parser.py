@@ -26,6 +26,10 @@ class IntentType:
     STOP_MEDIA = "STOP_MEDIA"
     SEARCH_WEBSITE = "SEARCH_WEBSITE"
     OPEN_WEBSITE = "OPEN_WEBSITE"
+    OPEN_APP = "OPEN_APP"
+    INSTALL_APP = "INSTALL_APP"
+    MANAGE_DOWNLOADS = "MANAGE_DOWNLOADS"
+    DOWNLOAD_FILE = "DOWNLOAD_FILE"
     SCROLL_PAGE = "SCROLL_PAGE"
     GO_TO_SLEEP = "GO_TO_SLEEP"
     WAKE_UP = "WAKE_UP"
@@ -41,6 +45,8 @@ class ParsedIntent:
     query: Optional[str] = None
     show: Optional[str] = None
     episode: Optional[str] = None
+    app_name: Optional[str] = None
+    package: Optional[str] = None
     offset_seconds: int = 0
     volume_level: Optional[int] = None
     direction: Optional[str] = None
@@ -297,12 +303,29 @@ class IntentParser:
         if re.search(r"\bpython\s+(?:docs|documentation)\b", lower):
             return ParsedIntent(intent=IntentType.OPEN_WEBSITE, website="python_docs", raw_text=raw)
 
-        # Generic "open [website]"
+        # "open youtube" / "open youtobe" / "open you tube" / "open utube"
+        if re.search(r"^(?:open|launch|go\s+to|visit)\s+(?:youtube|youtobe|you\s+tube|u\s*tube)(?:\s+(?:site|website|com|app))?$", lower) or lower in ("youtube", "youtobe", "you tube", "u tube", "utube"):
+            return ParsedIntent(intent=IntentType.OPEN_WEBSITE, website="youtube", raw_text=raw)
+
+        # Play Store Installation & Search
+        play_install = re.search(r"\b(?:install|download)\s+([a-zA-Z0-9_\-\.\s]+?)(?:\s+(?:from|on|in)\s+(?:the\s+)?play\s*store)?$", lower)
+        play_search = re.search(r"\b(?:search\s+play\s*store\s+(?:for\s+)?|play\s*store\s+lo\s+)(.+)$", lower)
+        if play_install and not ("permitted file" in lower or "http" in lower or "downloads" in lower):
+            app_query = play_install.group(1).strip()
+            return ParsedIntent(intent=IntentType.INSTALL_APP, query=app_query, raw_text=raw)
+        elif play_search:
+            search_query = play_search.group(1).strip()
+            return ParsedIntent(intent=IntentType.INSTALL_APP, query=search_query, raw_text=raw)
+
+        # Downloads Management
+        if re.search(r"\b(?:open\s+downloads?|show\s+downloads?|manage\s+downloads?)\b", lower):
+            return ParsedIntent(intent=IntentType.MANAGE_DOWNLOADS, raw_text=raw)
+
+        # Generic "open [website or application]"
         open_web_match = re.search(r"^(?:open|go\s+to|visit|launch)\s+([a-zA-Z0-9_\-\.\s]+)$", lower)
         if open_web_match:
-            site = open_web_match.group(1).strip()
-            # If site looks like a known service or URL
-            return ParsedIntent(intent=IntentType.OPEN_WEBSITE, website=site, raw_text=raw)
+            site = open_web_match.group(1).strip().lower()
+            return ParsedIntent(intent=IntentType.OPEN_APP, app_name=site.title(), website=site, raw_text=raw)
 
         return ParsedIntent(intent=IntentType.UNKNOWN, raw_text=raw)
 

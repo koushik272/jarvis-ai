@@ -35,6 +35,10 @@ class CommandResult:
 APPROVED_WEBSITES: Dict[str, str] = {
     "google": "https://www.google.com",
     "youtube": "https://www.youtube.com",
+    "youtobe": "https://www.youtube.com",
+    "you tube": "https://www.youtube.com",
+    "u tube": "https://www.youtube.com",
+    "utube": "https://www.youtube.com",
     "github": "https://www.github.com",
     "wikipedia": "https://www.wikipedia.org",
     "reddit": "https://www.reddit.com",
@@ -513,20 +517,49 @@ class CommandHandler:
                     pass
                 return CommandResult(handled=True, response="Opening official Python documentation for you, Sir.", action="web", data=url, should_speak=True)
 
-            elif site in APPROVED_WEBSITES:
+        # Open Application or Website
+        if intent in (IntentType.OPEN_WEBSITE, IntentType.OPEN_APP):
+            site = (parsed.website or parsed.app_name or "").lower()
+            # If this is a local desktop application (e.g. notepad, calc), delegate to desktop app handler
+            if site in self.config.approved_apps:
+                return None
+
+            target_name = (parsed.app_name or site).title()
+
+            if site in APPROVED_WEBSITES:
                 url = APPROVED_WEBSITES[site]
-                try:
-                    if self.browser:
-                        ok, msg = self.browser.navigate_url(url, site.title())
-                        if ok:
-                            return CommandResult(handled=True, response=msg, action="browser", data=url, should_speak=True)
-                except Exception:
-                    pass
-                try:
-                    webbrowser.open(url)
-                except Exception:
-                    pass
-                return CommandResult(handled=True, response=f"Opening {site.title()} for you, Sir.", action="web", data=url, should_speak=True)
+            elif "." in site:
+                url = f"https://{site}" if not site.startswith("http") else site
+            else:
+                return None
+
+            try:
+                if self.browser:
+                    ok, msg = self.browser.navigate_url(url, target_name)
+                    if ok:
+                        return CommandResult(handled=True, response=msg, action="browser", data=url, should_speak=True)
+            except Exception:
+                pass
+
+            try:
+                webbrowser.open(url)
+            except Exception:
+                pass
+            return CommandResult(handled=True, response=f"Opening {target_name} for you, Sir.", action="web", data=url, should_speak=True)
+
+        # Install App via Google Play Store
+        if intent == IntentType.INSTALL_APP:
+            query = parsed.query or "apps"
+            url = f"https://play.google.com/store/search?q={urllib.parse.quote_plus(query)}&c=apps"
+            try:
+                webbrowser.open(url)
+            except Exception:
+                pass
+            return CommandResult(handled=True, response=f"Opening Google Play Store to install {query}, Sir.", action="web", data=url, should_speak=True)
+
+        # Manage Downloads
+        if intent == IntentType.MANAGE_DOWNLOADS:
+            return CommandResult(handled=True, response="Accessing your device downloads, Sir.", action="downloads", should_speak=True)
 
         # Scroll Page
         if intent == IntentType.SCROLL_PAGE:

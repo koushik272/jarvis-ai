@@ -70,6 +70,17 @@ def main() -> int:
         description="JARVIS - Personal AI Desktop Assistant inspired by Iron Man."
     )
     parser.add_argument(
+        "--web",
+        action="store_true",
+        help="Launch the Web HUD localhost server on http://localhost:3000.",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=3000,
+        help="Port to run the localhost web server on (default: 3000).",
+    )
+    parser.add_argument(
         "--cli",
         action="store_true",
         help="Run in command-line interface mode instead of desktop GUI.",
@@ -91,6 +102,12 @@ def main() -> int:
 
     config = AppConfig.load()
     assistant = JarvisAssistant(config=config)
+
+    if args.web:
+        from app.web_server import JarvisWebServer
+        server = JarvisWebServer(port=args.port)
+        server.start(open_browser=True)
+        return 0
 
     if args.cli:
         run_cli_mode(assistant)

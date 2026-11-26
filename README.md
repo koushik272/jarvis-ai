@@ -57,6 +57,36 @@ JARVIS is deployed to Vercel and accessible in any modern web browser across des
 
 ---
 
+## 📱 J.A.R.V.I.S. Android Voice-Controlled Assistant
+
+JARVIS is now upgraded for **Android compatibility**, supporting both progressive web app (PWA) instant use and native Android integration:
+
+### 1. Voice-Controlled Android Application Launcher
+Open installed Android applications hands-free using natural voice:
+- *"Hey Jarvis, open WhatsApp"* $\rightarrow$ Opens native WhatsApp (`com.whatsapp`)
+- *"Open YouTube"* $\rightarrow$ Launches YouTube app (`com.google.android.youtube`)
+- *"Open Instagram"* $\rightarrow$ Launches Instagram app (`com.instagram.android`)
+- *"Open Spotify"* $\rightarrow$ Launches Spotify app (`com.spotify.music`)
+- *"Open Camera"* $\rightarrow$ Launches native device camera
+- *"Open Settings"* $\rightarrow$ Opens Android system settings
+- *"Open Calculator"* $\rightarrow$ Launches calculator
+- *"Open Google Maps"* $\rightarrow$ Launches Maps navigation
+
+### 2. Google Play Store Integration
+Search and install apps directly using voice commands:
+- *"Install Spotify from Play Store"* $\rightarrow$ Opens Play Store to Spotify download page (`market://details?id=com.spotify.music`)
+- *"Search Play Store for photo editor"* $\rightarrow$ Searches Play Store (`market://search?q=photo+editor`)
+
+### 3. File Downloads & Download Manager
+- *"Open downloads"* $\rightarrow$ Opens device downloads directory (`content://downloads/all_downloads`)
+- *"Download permitted file [url]"* $\rightarrow$ Enqueues file download to device storage via Android `DownloadManager`
+
+### 4. How to Use on Android:
+- **Instant Web/PWA:** Open **[https://jarvis-ai-assistant-smoky-beta.vercel.app](https://jarvis-ai-assistant-smoky-beta.vercel.app)** in Chrome on your Android phone, tap the three dots $\rightarrow$ **"Add to Home screen"** or **"Install app"**.
+- **Native Android App (`android/`):** A complete Android Studio Kotlin companion project is located in [`android/`](file:///C:/Users/koush/.gemini/antigravity/scratch/JarvisAI/android). Open in Android Studio to build the standalone `.apk`.
+
+---
+
 ## 📁 Project Architecture
 
 ```

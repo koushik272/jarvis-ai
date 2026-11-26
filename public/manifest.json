@@ -1,0 +1,18 @@
+{
+  "name": "J.A.R.V.I.S. - Stark OS Android",
+  "short_name": "JARVIS",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#040810",
+  "theme_color": "#00d2ff",
+  "description": "Voice-Controlled Personal Assistant for Android and Web",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23040810' stroke='%2300d2ff' stroke-width='6'/><circle cx='50' cy='50' r='20' fill='%2300d2ff'/></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

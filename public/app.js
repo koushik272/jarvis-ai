@@ -36,6 +36,10 @@ const manualInput = document.getElementById('manualInput');
 const mediaDeck = document.getElementById('mediaDeck');
 const nowPlayingTitle = document.getElementById('nowPlayingTitle');
 const closeDeckBtn = document.getElementById('closeDeckBtn');
+const actionCard = document.getElementById('actionCard');
+const actionBadge = document.getElementById('actionBadge');
+const actionTitle = document.getElementById('actionTitle');
+const actionLaunchBtn = document.getElementById('actionLaunchBtn');
 
 // Media Control Buttons
 const btnPause = document.getElementById('btnPause');
@@ -189,10 +193,14 @@ async function processCommand(rawCommand) {
   statusSubtext.textContent = 'STARK Cloud Intelligence Processing';
 
   try {
-    const response = await fetch('/api/index', {
+    const endpoint = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ? '/api/command'
+      : '/api/index';
+
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: cmd, language: state.currentLanguage }),
+      body: JSON.stringify({ command: cmd, query: cmd, language: state.currentLanguage }),
     });
 
     if (!response.ok) {
@@ -211,17 +219,41 @@ async function processCommand(rawCommand) {
 }
 
 function executeAssistantAction(data) {
-  const spoken = data.spoken_response || 'Acknowledged, Sir.';
+  const spoken = data.spoken_response || data.response || 'Acknowledged, Sir.';
   responseDisplay.textContent = `"${spoken}"`;
   speak(spoken);
 
-  statusHeadline.textContent = `INTENT: ${data.intent || 'PROCESSED'}`;
+  const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  statusHeadline.textContent = isLocalhost ? `DESKTOP: ${data.action ? data.action.toUpperCase() : 'COMPLETED'}` : `INTENT: ${data.intent || 'PROCESSED'}`;
   statusSubtext.textContent = spoken;
 
+  // On localhost, if the Python automation engine performed the action directly on the desktop
+  if (isLocalhost && (data.action === 'browser' || data.action === 'web')) {
+    actionBadge.textContent = 'EXECUTED ON PC';
+    actionBadge.className = 'action-badge highlight';
+    actionTitle.textContent = data.response || spoken;
+    actionLaunchBtn.style.display = 'none';
+    return;
+  }
+
   switch (data.action) {
-    case 'play_youtube':
+    case 'play_youtube': {
+      const query = data.query || 'Taarak Mehta Ka Ooltah Chashmah episode 500';
+      const searchUrl = data.youtube_search_url || `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+      actionBadge.textContent = 'YOUTUBE';
+      actionBadge.className = 'action-badge highlight';
+      actionTitle.textContent = `Opening: ${query}`;
+      actionLaunchBtn.href = searchUrl;
+      actionLaunchBtn.textContent = 'WATCH ON YOUTUBE ↗';
+      actionLaunchBtn.style.display = 'inline-block';
       handleYouTubePlay(data);
+      try {
+        window.open(searchUrl, '_blank');
+      } catch (e) {
+        console.warn('Popup blocked, button displayed');
+      }
       break;
+    }
 
     case 'pause_media':
       if (state.ytPlayer && state.ytPlayer.pauseVideo) {
@@ -263,11 +295,120 @@ function executeAssistantAction(data) {
       }
       break;
 
-    case 'open_url':
-      if (data.target_url) {
-        window.open(data.target_url, '_blank');
+    case 'open_app': {
+      const appName = data.app_name || 'Application';
+      const pkg = data.package || '';
+      const intentUri = data.intent_uri || data.deep_link || data.target_url;
+
+      actionBadge.textContent = 'ANDROID APP';
+      actionBadge.className = 'action-badge highlight';
+      actionTitle.textContent = `Opening ${appName}...`;
+      actionLaunchBtn.href = intentUri || '#';
+      actionLaunchBtn.textContent = `OPEN ${appName.toUpperCase()} ↗`;
+      actionLaunchBtn.style.display = 'inline-block';
+
+      // Haptic pulse on Android
+      if (navigator.vibrate) navigator.vibrate([30, 20, 30]);
+
+      // 1. If running inside Native Android Companion App WebView
+      if (window.AndroidBridge && typeof window.AndroidBridge.launchApp === 'function') {
+        const launched = window.AndroidBridge.launchApp(pkg, appName);
+        if (launched) break;
+      }
+
+      // 2. Browser Intent / Deep Link navigation
+      if (intentUri) {
+        try {
+          window.location.href = intentUri;
+        } catch (e) {
+          if (data.target_url) window.open(data.target_url, '_blank');
+        }
       }
       break;
+    }
+
+    case 'install_app': {
+      const query = data.app_query || 'App';
+      const marketUri = data.market_uri || data.target_url;
+
+      actionBadge.textContent = 'PLAY STORE';
+      actionBadge.className = 'action-badge highlight';
+      actionTitle.textContent = `Install: ${query.toUpperCase()}`;
+      actionLaunchBtn.href = marketUri;
+      actionLaunchBtn.textContent = 'OPEN IN PLAY STORE ↗';
+      actionLaunchBtn.style.display = 'inline-block';
+
+      if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.openPlayStore === 'function') {
+        window.AndroidBridge.openPlayStore(data.package || query);
+        break;
+      }
+
+      if (marketUri) {
+        try {
+          window.location.href = marketUri;
+        } catch (e) {
+          if (data.target_url) window.open(data.target_url, '_blank');
+        }
+      }
+      break;
+    }
+
+    case 'open_downloads': {
+      actionBadge.textContent = 'DOWNLOADS';
+      actionBadge.className = 'action-badge';
+      actionTitle.textContent = 'Opening Device Downloads';
+      actionLaunchBtn.href = 'content://downloads/all_downloads';
+      actionLaunchBtn.textContent = 'OPEN DOWNLOADS ↗';
+      actionLaunchBtn.style.display = 'inline-block';
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.openDownloads === 'function') {
+        window.AndroidBridge.openDownloads();
+        break;
+      }
+      try {
+        window.location.href = 'content://downloads/all_downloads';
+      } catch (e) {}
+      break;
+    }
+
+    case 'download_file': {
+      actionBadge.textContent = 'DOWNLOAD';
+      actionBadge.className = 'action-badge highlight';
+      actionTitle.textContent = 'Downloading sample permitted file';
+
+      const sampleContent = 'STARK INDUSTRIES - J.A.R.V.I.S. Secure Data Document\nStatus: Authorized\nDevice: Android';
+      const blob = new Blob([sampleContent], { type: 'text/plain' });
+      const dlUrl = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = data.file_name || 'jarvis_document.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(dlUrl);
+      break;
+    }
+
+    case 'open_url': {
+      const url = data.target_url;
+      if (url) {
+        actionBadge.textContent = (data.website || 'NAVIGATE').toUpperCase();
+        actionBadge.className = 'action-badge';
+        actionTitle.textContent = `Destination: ${url}`;
+        actionLaunchBtn.href = url;
+        actionLaunchBtn.textContent = 'OPEN NOW ↗';
+        actionLaunchBtn.style.display = 'inline-block';
+        try {
+          window.open(url, '_blank');
+        } catch (e) {
+          console.warn('Popup blocked, button displayed');
+        }
+      }
+      break;
+    }
 
     case 'go_to_sleep':
       state.isSleeping = true;
@@ -364,7 +505,8 @@ function fallbackLocalExecution(cmd) {
 }
 
 function handleFinalVoiceInput(text) {
-  const lower = text.toLowerCase();
+  let normalized = text.replace(/\b(?:youtobe|you\s+tube|u\s*tube|utube)\b/gi, 'youtube');
+  const lower = normalized.toLowerCase();
 
   // If sleeping, only wake-up triggers reactivate Jarvis
   if (state.isSleeping) {
@@ -374,7 +516,7 @@ function handleFinalVoiceInput(text) {
     return;
   }
 
-  processCommand(text);
+  processCommand(normalized);
 }
 
 // -----------------------------------------------------------------------------
@@ -447,4 +589,11 @@ window.addEventListener('DOMContentLoaded', () => {
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
   }
   startListening();
+});
+
+// Activate microphone on first user interaction anywhere if blocked initially
+document.addEventListener('click', () => {
+  if (!state.isListening && !state.isSleeping) {
+    startListening();
+  }
 });
