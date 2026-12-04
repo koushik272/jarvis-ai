@@ -104,6 +104,12 @@ ANDROID_APPS = {
         "intent_uri": "market://",
         "web": "https://play.google.com",
     },
+    "playstore": {
+        "name": "Google Play Store",
+        "package": "com.android.vending",
+        "intent_uri": "market://",
+        "web": "https://play.google.com",
+    },
     "google play": {
         "name": "Google Play Store",
         "package": "com.android.vending",
@@ -236,6 +242,54 @@ ANDROID_APPS = {
         "package": "com.facebook.katana",
         "intent_uri": "intent://#Intent;package=com.facebook.katana;scheme=fb;end",
         "web": "https://www.facebook.com",
+    },
+    "free fire": {
+        "name": "Free Fire",
+        "package": "com.dts.freefireth",
+        "intent_uri": "market://details?id=com.dts.freefireth",
+        "web": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
+    },
+    "free fire max": {
+        "name": "Free Fire MAX",
+        "package": "com.dts.freefiremax",
+        "intent_uri": "market://details?id=com.dts.freefiremax",
+        "web": "https://play.google.com/store/apps/details?id=com.dts.freefiremax",
+    },
+    "bgmi": {
+        "name": "Battlegrounds Mobile India",
+        "package": "com.pubg.imobile",
+        "intent_uri": "market://details?id=com.pubg.imobile",
+        "web": "https://play.google.com/store/apps/details?id=com.pubg.imobile",
+    },
+    "pubg": {
+        "name": "Battlegrounds Mobile India",
+        "package": "com.pubg.imobile",
+        "intent_uri": "market://details?id=com.pubg.imobile",
+        "web": "https://play.google.com/store/apps/details?id=com.pubg.imobile",
+    },
+    "subway surfers": {
+        "name": "Subway Surfers",
+        "package": "com.kiloo.subwaysurf",
+        "intent_uri": "market://details?id=com.kiloo.subwaysurf",
+        "web": "https://play.google.com/store/apps/details?id=com.kiloo.subwaysurf",
+    },
+    "candy crush": {
+        "name": "Candy Crush Saga",
+        "package": "com.king.candycrushsaga",
+        "intent_uri": "market://details?id=com.king.candycrushsaga",
+        "web": "https://play.google.com/store/apps/details?id=com.king.candycrushsaga",
+    },
+    "zomato": {
+        "name": "Zomato",
+        "package": "com.application.zomato",
+        "intent_uri": "intent://#Intent;package=com.application.zomato;end",
+        "web": "https://www.zomato.com",
+    },
+    "swiggy": {
+        "name": "Swiggy",
+        "package": "in.swiggy.android",
+        "intent_uri": "intent://#Intent;package=in.swiggy.android;end",
+        "web": "https://www.swiggy.com",
     },
 }
 
@@ -510,38 +564,87 @@ class WebIntentParser:
             }
 
         # 8. Android Google Play Store Installation & Search
-        # e.g. "install whatsapp from play store", "install spotify", "search play store for photo editor"
-        play_install = re.search(r"\b(?:install|download)\s+([a-zA-Z0-9_\-\.\s]+?)(?:\s+(?:from|on|in)\s+(?:the\s+)?play\s*store)?$", lower)
-        play_search = re.search(r"\b(?:search\s+play\s*store\s+(?:for\s+)?|play\s*store\s+lo\s+)(.+)$", lower)
-        if play_install and not ("permitted file" in lower or "http" in lower or "downloads" in lower):
-            app_query = play_install.group(1).strip()
-            pkg = None
-            if app_query.lower() in ANDROID_APPS:
-                pkg = ANDROID_APPS[app_query.lower()]["package"]
+        # Direct open of Play Store alone
+        if re.search(r"^(?:open|launch|go\s+to)\s+(?:the\s+)?(?:play\s*store|playstore|google\s+play)(?:\s+(?:app|store))?$", lower) or lower in ("playstore", "play store", "google play"):
+            return {
+                "intent": IntentType.OPEN_APP,
+                "action": "open_app",
+                "app_name": "Google Play Store",
+                "package": "com.android.vending",
+                "intent_uri": "market://",
+                "deep_link": "market://",
+                "target_url": "https://play.google.com/store/apps",
+                "spoken_response": "Opening Google Play Store, Sir.",
+                "raw_text": raw,
+            }
 
-            market_uri = f"market://details?id={pkg}" if pkg else f"market://search?q={urllib.parse.quote_plus(app_query)}"
-            web_url = f"https://play.google.com/store/apps/details?id={pkg}" if pkg else f"https://play.google.com/store/search?q={urllib.parse.quote_plus(app_query)}&c=apps"
+        # Play Store Open & Download / Install / Search
+        # e.g.:
+        # "open playstore and download whatsapp"
+        # "open play store and download free fire"
+        # "open playstore and download what we want"
+        # "open play store to install spotify"
+        # "open play store to download instagram"
+        play_open_download = re.search(
+            r"\b(?:open\s+(?:the\s+)?(?:play\s*store|playstore|google\s+play)\s+(?:and\s+|to\s+)?(?:download|install|search\s+for|get)?|play\s*store\s+(?:and\s+|to\s+)?(?:download|install|get))\s*(.*)$",
+            lower,
+        )
+
+        # Direct install / download command:
+        # e.g. "install whatsapp from play store", "install free fire", "download spotify"
+        play_install = re.search(
+            r"\b(?:install|download|get)\s+([a-zA-Z0-9_\-\.\s]+?)(?:\s+(?:from|on|in)\s+(?:the\s+)?(?:play\s*store|playstore|google\s+play))?$",
+            lower,
+        )
+
+        play_search = re.search(
+            r"\b(?:search\s+(?:the\s+)?(?:play\s*store|playstore)\s+(?:for\s+)?|(?:the\s+)?(?:play\s*store|playstore)\s+lo\s+)(.+)$",
+            lower,
+        )
+
+        extracted_app = None
+        if play_open_download:
+            target_str = play_open_download.group(1).strip()
+            # Clean possible filler prefix
+            target_str = re.sub(r"^(?:download|install|get|search\s+for)\s+", "", target_str).strip()
+            extracted_app = target_str if target_str else "what we want"
+        elif play_install and not ("permitted file" in lower or "http" in lower or "downloads" in lower):
+            extracted_app = play_install.group(1).strip()
+        elif play_search:
+            extracted_app = play_search.group(1).strip()
+
+        if extracted_app is not None:
+            # Handle generic requests like "what we want", "anything", "apps", etc.
+            is_generic = extracted_app.lower() in ("what we want", "what i want", "anything", "any app", "apps", "application", "games", "")
+            if is_generic:
+                market_uri = "market://search?q=apps&c=apps"
+                web_url = "https://play.google.com/store/apps"
+                spoken = "Opening Google Play Store for you, Sir. You can browse and install any application."
+                return {
+                    "intent": IntentType.INSTALL_APP,
+                    "action": "install_app",
+                    "app_query": "apps",
+                    "package": "com.android.vending",
+                    "market_uri": market_uri,
+                    "target_url": web_url,
+                    "spoken_response": spoken,
+                    "raw_text": raw,
+                }
+
+            pkg = None
+            if extracted_app.lower() in ANDROID_APPS:
+                pkg = ANDROID_APPS[extracted_app.lower()]["package"]
+
+            market_uri = f"market://details?id={pkg}&launch=true" if pkg else f"market://search?q={urllib.parse.quote_plus(extracted_app)}&c=apps"
+            web_url = f"https://play.google.com/store/apps/details?id={pkg}" if pkg else f"https://play.google.com/store/search?q={urllib.parse.quote_plus(extracted_app)}&c=apps"
             return {
                 "intent": IntentType.INSTALL_APP,
                 "action": "install_app",
-                "app_query": app_query,
+                "app_query": extracted_app,
                 "package": pkg or "",
                 "market_uri": market_uri,
                 "target_url": web_url,
-                "spoken_response": f"Opening Google Play Store to install {app_query.title()}, Sir.",
-                "raw_text": raw,
-            }
-        elif play_search:
-            search_query = play_search.group(1).strip()
-            market_uri = f"market://search?q={urllib.parse.quote_plus(search_query)}"
-            web_url = f"https://play.google.com/store/search?q={urllib.parse.quote_plus(search_query)}&c=apps"
-            return {
-                "intent": IntentType.INSTALL_APP,
-                "action": "install_app",
-                "app_query": search_query,
-                "market_uri": market_uri,
-                "target_url": web_url,
-                "spoken_response": f"Searching Google Play Store for {search_query}, Sir.",
+                "spoken_response": f"Opening Google Play Store to install {extracted_app.title()}, Sir.",
                 "raw_text": raw,
             }
 

@@ -307,10 +307,27 @@ class IntentParser:
         if re.search(r"^(?:open|launch|go\s+to|visit)\s+(?:youtube|youtobe|you\s+tube|u\s*tube)(?:\s+(?:site|website|com|app))?$", lower) or lower in ("youtube", "youtobe", "you tube", "u tube", "utube"):
             return ParsedIntent(intent=IntentType.OPEN_WEBSITE, website="youtube", raw_text=raw)
 
-        # Play Store Installation & Search
-        play_install = re.search(r"\b(?:install|download)\s+([a-zA-Z0-9_\-\.\s]+?)(?:\s+(?:from|on|in)\s+(?:the\s+)?play\s*store)?$", lower)
-        play_search = re.search(r"\b(?:search\s+play\s*store\s+(?:for\s+)?|play\s*store\s+lo\s+)(.+)$", lower)
-        if play_install and not ("permitted file" in lower or "http" in lower or "downloads" in lower):
+        # Play Store direct open
+        if re.search(r"^(?:open|launch|go\s+to)\s+(?:the\s+)?(?:play\s*store|playstore|google\s+play)(?:\s+(?:app|store))?$", lower) or lower in ("playstore", "play store", "google play"):
+            return ParsedIntent(intent=IntentType.OPEN_APP, app_name="Google Play Store", website="playstore", raw_text=raw)
+
+        # Play Store Open & Download / Install / Search
+        play_open_download = re.search(
+            r"\b(?:open\s+(?:the\s+)?(?:play\s*store|playstore|google\s+play)\s+(?:and\s+|to\s+)?(?:download|install|search\s+for|get)?|play\s*store\s+(?:and\s+|to\s+)?(?:download|install|get))\s*(.*)$",
+            lower,
+        )
+
+        play_install = re.search(r"\b(?:install|download|get)\s+([a-zA-Z0-9_\-\.\s]+?)(?:\s+(?:from|on|in)\s+(?:the\s+)?(?:play\s*store|playstore|google\s+play))?$", lower)
+        play_search = re.search(r"\b(?:search\s+(?:the\s+)?(?:play\s*store|playstore)\s+(?:for\s+)?|(?:the\s+)?(?:play\s*store|playstore)\s+lo\s+)(.+)$", lower)
+
+        if play_open_download:
+            target_str = play_open_download.group(1).strip()
+            target_str = re.sub(r"^(?:download|install|get|search\s+for)\s+", "", target_str).strip()
+            extracted_app = target_str if target_str else "apps"
+            if extracted_app.lower() in ("what we want", "what i want", "anything", "any app"):
+                extracted_app = "apps"
+            return ParsedIntent(intent=IntentType.INSTALL_APP, query=extracted_app, raw_text=raw)
+        elif play_install and not ("permitted file" in lower or "http" in lower or "downloads" in lower):
             app_query = play_install.group(1).strip()
             return ParsedIntent(intent=IntentType.INSTALL_APP, query=app_query, raw_text=raw)
         elif play_search:
